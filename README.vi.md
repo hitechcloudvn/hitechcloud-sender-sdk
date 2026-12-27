@@ -7,7 +7,7 @@
 
 API gửi thư giao dịch và marketing (gửi, thống kê, tên miền, danh sách chặn, webhook, mẫu thư, list/liên hệ/chiến dịch, định tuyến thư đến). Chỉ gửi tới người nhận đã đồng ý (Nghị định 91/2020/NĐ-CP).
 
-Bộ SDK chính thức cho **HiTechCloud Sender** bằng 8 ngôn ngữ: TypeScript, Python, Go, PHP, Java, C#, Ruby, Rust. Gồm 44 endpoint trong 11 nhóm, sinh từ cùng một manifest nên mọi ngôn ngữ hoạt động giống nhau.
+Bộ SDK chính thức cho **HiTechCloud Sender** bằng 11 ngôn ngữ: TypeScript, Python, Go, PHP, Java, C#, Ruby, Rust, Kotlin, Swift, Dart. Gồm 44 endpoint trong 11 nhóm, sinh từ cùng một manifest nên mọi ngôn ngữ hoạt động giống nhau.
 
 | | |
 |---|---|
@@ -29,18 +29,21 @@ Mọi tuỳ chọn đều truyền được vào hàm tạo client. Mỗi yêu c
 
 ## Cài đặt
 
-Gói được build và đính kèm trong từng [GitHub release](https://github.com/hitechcloudvn/hitechcloud-sender-sdk/releases); gói PHP có trên Packagist, crate Rust có trên crates.io; việc đăng lên npm, PyPI, Maven Central, NuGet, RubyGems đã chuẩn bị sẵn và sẽ bật khi có token registry.
+Gói được build và đính kèm trong từng [GitHub release](https://github.com/hitechcloudvn/hitechcloud-sender-sdk/releases); gói PHP có trên Packagist, crate Rust có trên crates.io, gói Kotlin có trên GitHub Packages, gói Swift dùng thẳng qua tag git; việc đăng lên npm, PyPI, Maven Central, NuGet, RubyGems, pub.dev đã chuẩn bị sẵn và sẽ bật khi có tài khoản/token registry.
 
 | Ngôn ngữ | Cài đặt |
 |---|---|
-| TypeScript / JavaScript (Node.js 18+) | `npm install https://github.com/hitechcloudvn/hitechcloud-sender-sdk/releases/download/v0.1.0/hitechcloud-sender-0.1.0.tgz` |
-| Python 3.10+ | `pip install "hitechcloud-sender @ git+https://github.com/hitechcloudvn/hitechcloud-sender-sdk@v0.1.0#subdirectory=python"` |
-| Go 1.21+ | `go get github.com/hitechcloudvn/hitechcloud-sender-sdk/go@v0.1.0` |
+| TypeScript / JavaScript (Node.js 18+) | `npm install https://github.com/hitechcloudvn/hitechcloud-sender-sdk/releases/download/v0.2.0/hitechcloud-sender-0.2.0.tgz` |
+| Python 3.10+ | `pip install "hitechcloud-sender @ git+https://github.com/hitechcloudvn/hitechcloud-sender-sdk@v0.2.0#subdirectory=python"` |
+| Go 1.21+ | `go get github.com/hitechcloudvn/hitechcloud-sender-sdk/go@v0.2.0` |
 | PHP 8.1+ | `composer require hitechcloud/sender-sdk` ([Packagist](https://packagist.org/packages/hitechcloud/sender-sdk)) |
-| Java 17+ | tải `hitechcloud-sender-0.1.0.jar` trong release (Maven `vn.hitechcloud:hitechcloud-sender:0.1.0` khi đã đăng) |
-| C# / .NET 8 | tải `HiTechCloud.Sender.0.1.0.nupkg` trong release (`dotnet add package HiTechCloud.Sender` khi đã đăng) |
-| Ruby 3.1+ | `gem "hitechcloud-sender", git: "https://github.com/hitechcloudvn/hitechcloud-sender-sdk", tag: "v0.1.0", glob: "ruby/*.gemspec"` |
+| Java 17+ | tải `hitechcloud-sender-0.2.0.jar` trong release (Maven `vn.hitechcloud:hitechcloud-sender:0.2.0` khi đã đăng) |
+| C# / .NET 8 | tải `HiTechCloud.Sender.0.2.0.nupkg` trong release (`dotnet add package HiTechCloud.Sender` khi đã đăng) |
+| Ruby 3.1+ | `gem "hitechcloud-sender", git: "https://github.com/hitechcloudvn/hitechcloud-sender-sdk", tag: "v0.2.0", glob: "ruby/*.gemspec"` |
 | Rust (stable) | `cargo add hitechcloud-sender` ([crates.io](https://crates.io/crates/hitechcloud-sender)) |
+| Kotlin (JVM 8+, Android) | `implementation("vn.hitechcloud:hitechcloud-sender-kotlin:0.2.0")` từ GitHub Packages ([cấu hình](kotlin/README.md#install); Maven Central khi đã đăng) |
+| Swift 5.9+ (iOS 15+, macOS 12+, Linux) | `.package(url: "https://github.com/hitechcloudvn/hitechcloud-sender-sdk.git", from: "0.2.0")`, product `HiTechCloudSender` |
+| Dart 3.3+ / Flutter | `hitechcloud_sender: {git: {url: https://github.com/hitechcloudvn/hitechcloud-sender-sdk.git, path: dart, ref: v0.2.0}}` (`dart pub add hitechcloud_sender` khi đã lên pub.dev) |
 
 Ví dụ nhanh cho từng ngôn ngữ có trong [README.md](README.md#quick-start) và thư mục `examples/` của mỗi ngôn ngữ.
 
