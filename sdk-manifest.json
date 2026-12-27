@@ -1,0 +1,1380 @@
+{
+  "key": "sender",
+  "title": "HiTechCloud Sender",
+  "summary_en": "Transactional and marketing email API (send, analytics, domains, suppressions, webhooks, templates, lists/contacts/campaigns, inbound routing). Send only to recipients who opted in (Decree 91/2020/ND-CP).",
+  "summary_vi": "API gửi thư giao dịch và marketing (gửi, thống kê, tên miền, danh sách chặn, webhook, mẫu thư, list/liên hệ/chiến dịch, định tuyến thư đến). Chỉ gửi tới người nhận đã đồng ý (Nghị định 91/2020/NĐ-CP).",
+  "products": [
+    "/email-relay"
+  ],
+  "portal": "https://portal-sender.hitechcloud.vn",
+  "docs": "https://developers.hitechcloud.vn/tai-lieu/email-relay",
+  "base_url": "https://api-sender.hitechcloud.vn/v1",
+  "env_prefix": "HITECHCLOUD_SENDER",
+  "auth": {
+    "type": "bearer",
+    "key_hint": "sender_<key_id>.<secret>"
+  },
+  "idempotency_header": "Idempotency-Key",
+  "error_format": "{\"error\":{\"code\":\"<code>\",\"message\":\"<text>\"}}",
+  "endpoints": [
+    {
+      "id": "sendEmail",
+      "group": "send",
+      "method": "POST",
+      "path": "/send",
+      "summary_en": "Send a transactional email to 1..max_recipients recipients (one message per recipient). Optional Idempotency-Key header (max 100 chars) replays the earlier result.",
+      "summary_vi": "Gửi thư giao dịch tới 1..max_recipients người nhận (mỗi người một thư). Header Idempotency-Key (tuỳ chọn, ≤100 ký tự) trả lại kết quả cũ nếu gửi trùng.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "from",
+          "type": "string|object",
+          "required": true,
+          "description": "Sender: \"a@b\", \"Name <a@b>\" or {email,name}; domain must be verified"
+        },
+        {
+          "name": "to",
+          "type": "string|object|array",
+          "required": true,
+          "description": "Recipient(s): string, {email,name} or array of them; 1..max_recipients (default 50)"
+        },
+        {
+          "name": "reply_to",
+          "type": "string",
+          "required": false,
+          "description": "Reply-To email"
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": false,
+          "description": "Subject (required unless template provides it; max 998)"
+        },
+        {
+          "name": "html",
+          "type": "string",
+          "required": false,
+          "description": "HTML body (html or text required unless template_id)"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Plain-text body"
+        },
+        {
+          "name": "template_id",
+          "type": "string",
+          "required": false,
+          "description": "Template id (tpl_…); fills subject/html/text left empty"
+        },
+        {
+          "name": "variables",
+          "type": "object",
+          "required": false,
+          "description": "Template variables; {{email}} defaults to the recipient"
+        },
+        {
+          "name": "headers",
+          "type": "object",
+          "required": false,
+          "description": "Extra headers (name [A-Za-z0-9-] ≤76, value ≤998; From/To/Subject/X-HiTechCloud-* … rejected)"
+        },
+        {
+          "name": "tags",
+          "type": "array<string>",
+          "required": false,
+          "description": "Up to 10 tags, ≤64 chars each"
+        },
+        {
+          "name": "metadata",
+          "type": "object",
+          "required": false,
+          "description": "Free-form metadata, ≤4 KB serialised"
+        },
+        {
+          "name": "attachments",
+          "type": "array<object>",
+          "required": false,
+          "description": "[{filename, content (base64), content_type?}], total ≤10 MB; executable extensions rejected"
+        },
+        {
+          "name": "tracking",
+          "type": "object",
+          "required": false,
+          "description": "{open?:bool, click?:bool}; only effective when enabled on the account"
+        },
+        {
+          "name": "cc",
+          "type": "any",
+          "required": false,
+          "description": "Not supported: request is rejected if present"
+        },
+        {
+          "name": "bcc",
+          "type": "any",
+          "required": false,
+          "description": "Not supported: request is rejected if present"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "send"
+    },
+    {
+      "id": "sendEmailAlias",
+      "group": "send",
+      "method": "POST",
+      "path": "/emails",
+      "summary_en": "Alias of POST /send (same handler).",
+      "summary_vi": "Bí danh của POST /send (cùng handler).",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "from",
+          "type": "string|object",
+          "required": true,
+          "description": "See sendEmail"
+        },
+        {
+          "name": "to",
+          "type": "string|object|array",
+          "required": true,
+          "description": "See sendEmail"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "send"
+    },
+    {
+      "id": "listMessages",
+      "group": "messages",
+      "method": "GET",
+      "path": "/messages",
+      "summary_en": "List sent messages (newest first, cursor pagination).",
+      "summary_vi": "Danh sách thư đã gửi (mới nhất trước, phân trang con trỏ).",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 50, max 200)"
+        },
+        {
+          "name": "before",
+          "required": false,
+          "type": "integer",
+          "description": "Cursor: return items created before this Unix timestamp (use next_before / created_at of the last item)"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "string",
+          "description": "Filter by status (queued, accepted, delivered, deferred, bounced, suppressed, failed…)"
+        },
+        {
+          "name": "stream",
+          "required": false,
+          "type": "string",
+          "description": "transactional | marketing"
+        },
+        {
+          "name": "campaign_id",
+          "required": false,
+          "type": "string",
+          "description": "Filter by campaign"
+        },
+        {
+          "name": "q",
+          "required": false,
+          "type": "string",
+          "description": "Search recipient/subject or exact message id"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "getMessage",
+      "group": "messages",
+      "method": "GET",
+      "path": "/messages/{id}",
+      "summary_en": "Get one message with its event timeline.",
+      "summary_vi": "Chi tiết một thư kèm dòng sự kiện.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "listEvents",
+      "group": "events",
+      "method": "GET",
+      "path": "/events",
+      "summary_en": "List delivery events (newest first).",
+      "summary_vi": "Danh sách sự kiện giao nhận (mới nhất trước).",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 100, max 500)"
+        },
+        {
+          "name": "before",
+          "required": false,
+          "type": "integer",
+          "description": "Cursor: event 'cursor' value of the last item"
+        },
+        {
+          "name": "type",
+          "required": false,
+          "type": "string",
+          "description": "Event type, e.g. email.delivered or delivered, inbound.received"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "getStats",
+      "group": "stats",
+      "method": "GET",
+      "path": "/stats",
+      "summary_en": "Daily aggregated statistics (default last 30 days), split by stream and sending domain.",
+      "summary_vi": "Thống kê theo ngày (mặc định 30 ngày), tách theo stream và tên miền gửi.",
+      "query": [
+        {
+          "name": "from",
+          "required": false,
+          "type": "string",
+          "description": "Start day YYYY-MM-DD (default today-29)"
+        },
+        {
+          "name": "to",
+          "required": false,
+          "type": "string",
+          "description": "End day YYYY-MM-DD (default today)"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "listDomains",
+      "group": "domains",
+      "method": "GET",
+      "path": "/domains",
+      "summary_en": "List sending/inbound domains with required DNS records.",
+      "summary_vi": "Danh sách tên miền gửi/nhận kèm bản ghi DNS cần tạo.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false
+    },
+    {
+      "id": "createDomain",
+      "group": "domains",
+      "method": "POST",
+      "path": "/domains",
+      "summary_en": "Add a domain (returns DNS records to publish).",
+      "summary_vi": "Thêm tên miền (trả bản ghi DNS cần tạo).",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "domain",
+          "type": "string",
+          "required": true,
+          "description": "Hostname"
+        },
+        {
+          "name": "purpose",
+          "type": "string",
+          "required": false,
+          "description": "transactional (default) | marketing | inbound"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "getDomain",
+      "group": "domains",
+      "method": "GET",
+      "path": "/domains/{id}",
+      "summary_en": "Get a domain and its verification state.",
+      "summary_vi": "Chi tiết tên miền và trạng thái xác minh.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false
+    },
+    {
+      "id": "updateDomain",
+      "group": "domains",
+      "method": "PATCH",
+      "path": "/domains/{id}",
+      "summary_en": "Enable/disable inbound mail on a domain.",
+      "summary_vi": "Bật/tắt nhận thư đến cho tên miền.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "inbound_enabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Accept inbound mail for this domain"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "deleteDomain",
+      "group": "domains",
+      "method": "DELETE",
+      "path": "/domains/{id}",
+      "summary_en": "Remove a domain.",
+      "summary_vi": "Gỡ tên miền.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "verifyDomain",
+      "group": "domains",
+      "method": "POST",
+      "path": "/domains/{id}/verify",
+      "summary_en": "Re-check DNS now (ownership, DKIM, SPF, DMARC, Return-Path, MX).",
+      "summary_vi": "Kiểm tra DNS ngay (sở hữu, DKIM, SPF, DMARC, Return-Path, MX).",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false
+    },
+    {
+      "id": "listSuppressions",
+      "group": "suppressions",
+      "method": "GET",
+      "path": "/suppressions",
+      "summary_en": "List suppressed addresses.",
+      "summary_vi": "Danh sách địa chỉ bị chặn gửi.",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 100, max 500)"
+        },
+        {
+          "name": "before",
+          "required": false,
+          "type": "integer",
+          "description": "Cursor: return items created before this Unix timestamp (use next_before / created_at of the last item)"
+        },
+        {
+          "name": "q",
+          "required": false,
+          "type": "string",
+          "description": "Email substring"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "addSuppression",
+      "group": "suppressions",
+      "method": "POST",
+      "path": "/suppressions",
+      "summary_en": "Add an address to the suppression list.",
+      "summary_vi": "Thêm địa chỉ vào danh sách chặn.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "description": "Email address"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "required": false,
+          "description": "manual (default) | unsubscribe (marketing only)"
+        }
+      ],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "removeSuppression",
+      "group": "suppressions",
+      "method": "DELETE",
+      "path": "/suppressions/{email}",
+      "summary_en": "Remove an address from the suppression list (complaints cannot be removed).",
+      "summary_vi": "Gỡ địa chỉ khỏi danh sách chặn (không gỡ được khiếu nại).",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "listWebhooks",
+      "group": "webhooks",
+      "method": "GET",
+      "path": "/webhooks",
+      "summary_en": "List webhooks with delivery counters.",
+      "summary_vi": "Danh sách webhook kèm số lần giao.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "createWebhook",
+      "group": "webhooks",
+      "method": "POST",
+      "path": "/webhooks",
+      "summary_en": "Create a webhook (max 10). The signing secret (whsec_…) is returned only once.",
+      "summary_vi": "Tạo webhook (tối đa 10). Bí mật ký (whsec_…) chỉ trả về một lần.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "url",
+          "type": "string",
+          "required": true,
+          "description": "Public https URL, no credentials/fragment, ≤2000 chars"
+        },
+        {
+          "name": "events",
+          "type": "array<string>",
+          "required": true,
+          "description": "Non-empty subset of the webhook events, or [\"*\"]"
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "≤200 chars"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "deleteWebhook",
+      "group": "webhooks",
+      "method": "DELETE",
+      "path": "/webhooks/{id}",
+      "summary_en": "Remove a webhook (pending deliveries are failed).",
+      "summary_vi": "Gỡ webhook (lượt giao đang chờ bị huỷ).",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "testWebhook",
+      "group": "webhooks",
+      "method": "POST",
+      "path": "/webhooks/{id}/test",
+      "summary_en": "Send a signed webhook.test event now and return the HTTP result.",
+      "summary_vi": "Gửi ngay sự kiện webhook.test có ký và trả kết quả HTTP.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "listWebhookDeliveries",
+      "group": "webhooks",
+      "method": "GET",
+      "path": "/webhooks/{id}/deliveries",
+      "summary_en": "Delivery history of a webhook.",
+      "summary_vi": "Lịch sử giao của một webhook.",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 50, max 200)"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "listTemplates",
+      "group": "templates",
+      "method": "GET",
+      "path": "/templates",
+      "summary_en": "List templates.",
+      "summary_vi": "Danh sách mẫu thư.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "createTemplate",
+      "group": "templates",
+      "method": "POST",
+      "path": "/templates",
+      "summary_en": "Create a template.",
+      "summary_vi": "Tạo mẫu thư.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "≤120 chars"
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": false,
+          "description": "≤998 chars"
+        },
+        {
+          "name": "html",
+          "type": "string",
+          "required": false,
+          "description": "html+text ≤512 KB"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Plain text"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "updateTemplate",
+      "group": "templates",
+      "method": "PUT",
+      "path": "/templates/{id}",
+      "summary_en": "Create or replace a template with the given id.",
+      "summary_vi": "Tạo hoặc thay mẫu thư theo id.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "≤120 chars"
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": false,
+          "description": "≤998 chars"
+        },
+        {
+          "name": "html",
+          "type": "string",
+          "required": false,
+          "description": "html+text ≤512 KB"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Plain text"
+        }
+      ],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "deleteTemplate",
+      "group": "templates",
+      "method": "DELETE",
+      "path": "/templates/{id}",
+      "summary_en": "Delete a template.",
+      "summary_vi": "Xoá mẫu thư.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "listInboundRoutes",
+      "group": "inbound",
+      "method": "GET",
+      "path": "/routes",
+      "summary_en": "List inbound routing rules.",
+      "summary_vi": "Danh sách quy tắc định tuyến thư đến.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "createInboundRoute",
+      "group": "inbound",
+      "method": "POST",
+      "path": "/routes",
+      "summary_en": "Create an inbound route for a verified inbound domain.",
+      "summary_vi": "Tạo quy tắc thư đến cho tên miền nhận đã xác minh.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "domain",
+          "type": "string",
+          "required": true,
+          "description": "Inbound domain of this account"
+        },
+        {
+          "name": "match_local",
+          "type": "string",
+          "required": false,
+          "description": "'*' (default) or a local part"
+        },
+        {
+          "name": "action",
+          "type": "string",
+          "required": true,
+          "description": "webhook | forward | store | drop"
+        },
+        {
+          "name": "target",
+          "type": "string",
+          "required": false,
+          "description": "webhook id (whk_…) for webhook, email for forward"
+        },
+        {
+          "name": "priority",
+          "type": "integer",
+          "required": false,
+          "description": "Lower runs first"
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Default true"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "deleteInboundRoute",
+      "group": "inbound",
+      "method": "DELETE",
+      "path": "/routes/{id}",
+      "summary_en": "Delete an inbound route.",
+      "summary_vi": "Xoá quy tắc thư đến.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "listInboundMessages",
+      "group": "inbound",
+      "method": "GET",
+      "path": "/inbound",
+      "summary_en": "List received inbound messages (metadata).",
+      "summary_vi": "Danh sách thư đến đã nhận (siêu dữ liệu).",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 50, max 200)"
+        },
+        {
+          "name": "before",
+          "required": false,
+          "type": "integer",
+          "description": "Cursor: return items created before this Unix timestamp (use next_before / created_at of the last item)"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "getInboundRaw",
+      "group": "inbound",
+      "method": "GET",
+      "path": "/inbound/{id}/raw",
+      "summary_en": "Download the raw RFC 822 message (kept 30 days, 410 after).",
+      "summary_vi": "Tải thư gốc RFC 822 (giữ 30 ngày, sau đó 410).",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "bytes",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "getAccount",
+      "group": "account",
+      "method": "GET",
+      "path": "/account",
+      "summary_en": "Account details, plan limits, current usage, SMTP settings.",
+      "summary_vi": "Thông tin tài khoản, hạn mức gói, mức dùng hiện tại, thông số SMTP.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false
+    },
+    {
+      "id": "listLists",
+      "group": "marketing",
+      "method": "GET",
+      "path": "/lists",
+      "summary_en": "List marketing lists.",
+      "summary_vi": "Danh sách list marketing.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "createList",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/lists",
+      "summary_en": "Create a marketing list (from_email domain must be verified).",
+      "summary_vi": "Tạo list marketing (tên miền from_email phải đã xác minh).",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "≤120 chars"
+        },
+        {
+          "name": "from_email",
+          "type": "string",
+          "required": true,
+          "description": "Verified sender address"
+        },
+        {
+          "name": "from_name",
+          "type": "string",
+          "required": false,
+          "description": "Display name"
+        },
+        {
+          "name": "sender_info",
+          "type": "string",
+          "required": true,
+          "description": "Organisation name, address, contact for the footer (10..500 chars)"
+        },
+        {
+          "name": "double_optin",
+          "type": "boolean",
+          "required": false,
+          "description": "Default true"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "listContacts",
+      "group": "marketing",
+      "method": "GET",
+      "path": "/contacts",
+      "summary_en": "List contacts.",
+      "summary_vi": "Danh sách liên hệ.",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 50, max 500)"
+        },
+        {
+          "name": "before",
+          "required": false,
+          "type": "integer",
+          "description": "Cursor: return items created before this Unix timestamp (use next_before / created_at of the last item)"
+        },
+        {
+          "name": "status",
+          "required": false,
+          "type": "string",
+          "description": "subscribed | pending | unsubscribed …"
+        },
+        {
+          "name": "q",
+          "required": false,
+          "type": "string",
+          "description": "Email/name substring"
+        },
+        {
+          "name": "list_id",
+          "required": false,
+          "type": "string",
+          "description": "Only members of this list"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "createContact",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/contacts",
+      "summary_en": "Add or update a contact in a list with consent evidence (double opt-in unless consent_confirmed).",
+      "summary_vi": "Thêm/cập nhật liên hệ vào list kèm bằng chứng đồng ý (double opt-in trừ khi consent_confirmed).",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "description": "Email"
+        },
+        {
+          "name": "list_id",
+          "type": "string",
+          "required": true,
+          "description": "List id"
+        },
+        {
+          "name": "consent_source",
+          "type": "string",
+          "required": true,
+          "description": "Where consent was collected (3..300 chars)"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "description": "Name"
+        },
+        {
+          "name": "attributes",
+          "type": "object",
+          "required": false,
+          "description": "≤4 KB"
+        },
+        {
+          "name": "consent_confirmed",
+          "type": "boolean",
+          "required": false,
+          "description": "Explicit consent already obtained (skip double opt-in)"
+        },
+        {
+          "name": "consent_ip",
+          "type": "string",
+          "required": false,
+          "description": "IP where consent was given"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "importContacts",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/contacts/import",
+      "summary_en": "Import contacts from CSV (header row with an email column, ≤8 MB).",
+      "summary_vi": "Nhập liên hệ từ CSV (có dòng tiêu đề, cột email, ≤8 MB).",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "list_id",
+          "type": "string",
+          "required": true,
+          "description": "List id"
+        },
+        {
+          "name": "csv",
+          "type": "string",
+          "required": true,
+          "description": "CSV text: email[,name][,attributes…]"
+        },
+        {
+          "name": "consent_source",
+          "type": "string",
+          "required": true,
+          "description": "Consent source (3..300 chars)"
+        },
+        {
+          "name": "consent_confirmed",
+          "type": "boolean",
+          "required": false,
+          "description": "Skip double opt-in"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "deleteContact",
+      "group": "marketing",
+      "method": "DELETE",
+      "path": "/contacts/{id}",
+      "summary_en": "Delete a contact.",
+      "summary_vi": "Xoá liên hệ.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "getContactConsent",
+      "group": "marketing",
+      "method": "GET",
+      "path": "/contacts/{id}/consent",
+      "summary_en": "Consent history of a contact.",
+      "summary_vi": "Lịch sử đồng ý của liên hệ.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "listCampaigns",
+      "group": "marketing",
+      "method": "GET",
+      "path": "/campaigns",
+      "summary_en": "List campaigns.",
+      "summary_vi": "Danh sách chiến dịch.",
+      "query": [
+        {
+          "name": "limit",
+          "required": false,
+          "type": "integer",
+          "description": "Page size (default 50, max 200)"
+        },
+        {
+          "name": "before",
+          "required": false,
+          "type": "integer",
+          "description": "Cursor: return items created before this Unix timestamp (use next_before / created_at of the last item)"
+        }
+      ],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "createCampaign",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/campaigns",
+      "summary_en": "Create a campaign draft.",
+      "summary_vi": "Tạo nháp chiến dịch.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "≤120 chars"
+        },
+        {
+          "name": "list_id",
+          "type": "string",
+          "required": true,
+          "description": "Target list"
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": true,
+          "description": "≤300 chars"
+        },
+        {
+          "name": "html",
+          "type": "string",
+          "required": false,
+          "description": "html or text required; ≤1 MB total"
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": "Plain text"
+        },
+        {
+          "name": "segment",
+          "type": "object",
+          "required": false,
+          "description": "Segment filter"
+        },
+        {
+          "name": "subject_b",
+          "type": "string",
+          "required": false,
+          "description": "A/B subject (≤300)"
+        },
+        {
+          "name": "ab_percent",
+          "type": "integer",
+          "required": false,
+          "description": "0..50, needs subject_b"
+        },
+        {
+          "name": "reply_to",
+          "type": "string",
+          "required": false,
+          "description": "Reply-To email"
+        },
+        {
+          "name": "advertising",
+          "type": "boolean",
+          "required": false,
+          "description": "Default true (adds advertising label per Decree 91/2020)"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "getCampaign",
+      "group": "marketing",
+      "method": "GET",
+      "path": "/campaigns/{id}",
+      "summary_en": "Get a campaign.",
+      "summary_vi": "Chi tiết chiến dịch.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "read"
+    },
+    {
+      "id": "updateCampaign",
+      "group": "marketing",
+      "method": "PUT",
+      "path": "/campaigns/{id}",
+      "summary_en": "Create or replace a campaign with the given id.",
+      "summary_vi": "Tạo hoặc thay chiến dịch theo id.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "≤120 chars"
+        },
+        {
+          "name": "list_id",
+          "type": "string",
+          "required": true,
+          "description": "Target list"
+        },
+        {
+          "name": "subject",
+          "type": "string",
+          "required": true,
+          "description": "≤300 chars"
+        },
+        {
+          "name": "html",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "segment",
+          "type": "object",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "subject_b",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "ab_percent",
+          "type": "integer",
+          "required": false,
+          "description": "0..50"
+        },
+        {
+          "name": "reply_to",
+          "type": "string",
+          "required": false,
+          "description": ""
+        },
+        {
+          "name": "advertising",
+          "type": "boolean",
+          "required": false,
+          "description": "Default true"
+        }
+      ],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "scheduleCampaign",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/campaigns/{id}/schedule",
+      "summary_en": "Schedule (or send now) a campaign — sends real email to the list.",
+      "summary_vi": "Lên lịch (hoặc gửi ngay) chiến dịch — gửi thư thật tới list.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "at",
+          "type": "integer",
+          "required": false,
+          "description": "Unix seconds; empty = now; ≤90 days ahead"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": true,
+      "scope": "manage"
+    },
+    {
+      "id": "cancelCampaign",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/campaigns/{id}/cancel",
+      "summary_en": "Cancel a draft/scheduled/sending campaign.",
+      "summary_vi": "Huỷ chiến dịch nháp/đã lên lịch/đang gửi.",
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    },
+    {
+      "id": "testCampaign",
+      "group": "marketing",
+      "method": "POST",
+      "path": "/campaigns/{id}/test",
+      "summary_en": "Send test copies of a campaign to 1..5 addresses.",
+      "summary_vi": "Gửi thử chiến dịch tới 1..5 địa chỉ.",
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "emails",
+          "type": "array<string>",
+          "required": true,
+          "description": "1..5 email addresses"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "scope": "manage"
+    }
+  ],
+  "webhook": {
+    "events": [
+      "email.accepted",
+      "email.delivered",
+      "email.deferred",
+      "email.bounced",
+      "email.complained",
+      "email.suppressed",
+      "email.opened",
+      "email.clicked",
+      "email.unsubscribed",
+      "email.failed",
+      "inbound.received",
+      "webhook.test"
+    ],
+    "signature_header": "X-HiTechCloud-Signature",
+    "timestamp_header": "X-HiTechCloud-Timestamp",
+    "scheme": "stripe_like",
+    "scheme_notes": "Header value t=<unix>,v1=<hex HMAC-SHA256(secret, \"<t>.<raw body>\")>; X-HiTechCloud-Timestamp repeats t. Secret is whsec_… returned once at creation. Server does not enforce a tolerance on the receiver side; 300 s is the recommended check.",
+    "tolerance_seconds": 300,
+    "extra_headers": [
+      "X-HiTechCloud-Event-Id"
+    ],
+    "payload_shape": "{id, type, created_at, data:{message_id, recipient, details}}  (webhook.test: data:{message})",
+    "retries": "10 attempts, backoff 30s,2m,10m,30m,1h,2h,4h,8h,12h,24h; only https to public IPs, no redirects, 10 s timeout"
+  },
+  "rate_limits_en": "1,200 API requests/min per account (429 rate_limited). Sending quota per plan (default 60/min, 1,000/h, 2,000/day, 20,000/month; 429 per-minute/hour, 403 day/month quota_exceeded). Max 20 API keys, 10 webhooks, 50 recipients per send by default.",
+  "rate_limits_vi": "1.200 yêu cầu API/phút/tài khoản (429 rate_limited). Hạn mức gửi theo gói (mặc định 60/phút, 1.000/giờ, 2.000/ngày, 20.000/tháng; vượt phút/giờ 429, ngày/tháng 403 quota_exceeded). Tối đa 20 khoá API, 10 webhook, 50 người nhận mỗi lần gửi (mặc định).",
+  "sandbox": false
+}
