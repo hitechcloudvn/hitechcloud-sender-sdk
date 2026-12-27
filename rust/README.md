@@ -4,7 +4,7 @@ Official Rust SDK for HiTechCloud Sender. Async (Tokio + reqwest with rustls); e
 
 ```toml
 [dependencies]
-hitechcloud-sender = "0.1"
+hitechcloud-sender = "0.2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
