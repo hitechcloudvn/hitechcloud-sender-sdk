@@ -1,33 +1,32 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud Sender SDK: Transactional mail, templates, campaigns and delivery events from 11 languages"></p>
 
 # HiTechCloud Sender SDK
+
+**English** · [Tiếng Việt](README.vi.md)
+
+Client libraries for HiTechCloud Sender, a mail API for receipts, password resets and opt-in campaigns. For developers who want delivery results, not just an SMTP connection. You need an API key and a verified sending domain. Mail may only go to people who agreed to receive it (Decree 91/2020/ND-CP).
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-sender-sdk-en.pptx), [PDF](docs/presentation/hitechcloud-sender-sdk-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="More than a send call: Send with a key; Templates; Lists and campaigns; Inbound mail; 11 generated clients; Careful retries"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Add the domain → Verify → Send → Follow"></p>
+
+## At a glance
 
 [![CI](https://github.com/hitechcloudvn/hitechcloud-sender-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/hitechcloud-sender-sdk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Transactional and marketing email API (send, analytics, domains, suppressions, webhooks, templates, lists/contacts/campaigns, inbound routing). Send only to recipients who opted in (Decree 91/2020/ND-CP).
-
-Official SDKs for **HiTechCloud Sender** in 11 languages: TypeScript, Python, Go, PHP, Java, C#, Ruby, Rust, Kotlin, Swift, Dart. 44 endpoints in 11 groups, all generated from one manifest so every language behaves the same.
-
-| | |
-|---|---|
+| Item | Value |
+| --- | --- |
 | API base URL | `https://api-sender.hitechcloud.vn/v1` |
-| Authentication | `Authorization: Bearer sender_<key_id>.<secret>` |
+| Authentication | Bearer token: `sender_<key_id>.<secret>` |
 | Portal (keys, settings) | <https://portal-sender.hitechcloud.vn> |
 | Documentation | <https://developers.hitechcloud.vn/tai-lieu/email-relay> |
 | Products | [/email-relay](https://hitechcloud.vn/email-relay) |
 | Laravel package | [hitechcloudvn/hitechcloud-sender-laravel](https://github.com/hitechcloudvn/hitechcloud-sender-laravel) |
-
-## Configuration
-
-| Environment variable | Meaning |
-|---|---|
-| `HITECHCLOUD_SENDER_URL` | Base URL (default `https://api-sender.hitechcloud.vn/v1`) |
-| `HITECHCLOUD_SENDER_KEY` | API key (sender_<key_id>.<secret>) |
-
-Every option can also be passed to the client constructor. Requests time out after 30 s. `429` responses are retried for every method and `502`/`503`/`504` or network errors only for idempotent requests (GET, or calls marked idempotent), up to 3 times, honouring `Retry-After` and otherwise using exponential backoff with jitter; a requested wait longer than 30 s is returned as an error instead.
-
-> Keys are created in the portal with scopes send/read/manage (default all three). Missing scope → 403. Key/SMTP-credential management, tracking settings and the account audit log are portal-only (403 with an API key) and are intentionally not in this SDK. Suspended account: GET only; closed account: everything 403.
 
 ## Install
 
@@ -97,6 +96,17 @@ final result = await client.messages.listMessages();
 
 Every language folder ([`typescript/`](typescript/), [`python/`](python/), [`go/`](go/), [`php/`](php/), [`java/`](java/), [`csharp/`](csharp/), [`ruby/`](ruby/), [`rust/`](rust/), [`kotlin/`](kotlin/), [`swift/`](swift/), [`dart/`](dart/)) has its own README, an example and tests.
 
+## Configuration
+
+| Environment variable | Meaning |
+|---|---|
+| `HITECHCLOUD_SENDER_URL` | Base URL (default `https://api-sender.hitechcloud.vn/v1`) |
+| `HITECHCLOUD_SENDER_KEY` | API key: `sender_<key_id>.<secret>` |
+
+Every option can also be passed to the client constructor. Requests time out after 30 s. `429` responses are retried for every method and `502`/`503`/`504` or network errors only for idempotent requests (GET, or calls marked idempotent), up to 3 times, honouring `Retry-After` and otherwise using exponential backoff with jitter; a requested wait longer than 30 s is returned as an error instead.
+
+> Create keys in the portal with the scopes `send`, `read` and `manage` (all three by default). A missing scope returns `403`. API keys, SMTP credentials, tracking settings and the audit log are managed in the portal only and are not part of this SDK. A suspended account can only read; a closed account gets `403` for every call.
+
 ## Endpoints
 
 | Group | Method | Path | Description |
@@ -142,7 +152,7 @@ Every language folder ([`typescript/`](typescript/), [`python/`](python/), [`go/
 | `marketing` | POST | `/campaigns` | Create a campaign draft. |
 | `marketing` | GET | `/campaigns/{id}` | Get a campaign. |
 | `marketing` | PUT | `/campaigns/{id}` | Create or replace a campaign with the given id. |
-| `marketing` | POST | `/campaigns/{id}/schedule` | Schedule (or send now) a campaign — sends real email to the list. **(real, billable or irreversible)** |
+| `marketing` | POST | `/campaigns/{id}/schedule` | Schedule (or send now) a campaign: sends real email to the list. **(real, billable or irreversible)** |
 | `marketing` | POST | `/campaigns/{id}/cancel` | Cancel a draft/scheduled/sending campaign. |
 | `marketing` | POST | `/campaigns/{id}/test` | Send test copies of a campaign to 1..5 addresses. |
 
@@ -157,6 +167,7 @@ Events: `email.accepted`, `email.delivered`, `email.deferred`, `email.bounced`, 
 ## Errors
 
 HTTP errors raise typed errors carrying `status`, the machine-readable `code` from the response body, `message`, `body` and headers: authentication (401), permission denied (403), not found (404), conflict (409), validation (400/422), rate limit (429, with `retryAfter`) and server errors (5xx). Network failures and timeouts raise a network error. The service returns errors as `{"error":{"code":"<code>","message":"<text>"}}`.
+
 ## Limits
 
 1,200 API requests/min per account (429 rate_limited). Sending quota per plan (default 60/min, 1,000/h, 2,000/day, 20,000/month; 429 per-minute/hour, 403 day/month quota_exceeded). Max 20 API keys, 10 webhooks, 50 recipients per send by default.
@@ -172,3 +183,7 @@ The SDKs are generated by `hitechcloud-sdk-generator` from [`sdk-manifest.json`]
 ## License
 
 [MIT](LICENSE)
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
