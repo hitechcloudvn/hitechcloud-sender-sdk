@@ -15,7 +15,6 @@ Download: [PowerPoint](hitechcloud-sender-sdk-en.pptx) · [PDF](hitechcloud-send
 | SMTP says accepted and then there is silence | Events and webhooks report delivery, bounce and complaint |
 | Old addresses are mailed again and again | The suppression list blocks addresses that must not get mail |
 | The mobile team and the server team read the API differently | Kotlin, Swift and Dart clients follow the same rules as the server ones |
-| Error handling means comparing status codes by hand | Errors arrive as types: authentication, not found, rate limit and more |
 
 ## More than a send call
 

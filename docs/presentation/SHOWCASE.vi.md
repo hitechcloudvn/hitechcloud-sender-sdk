@@ -15,7 +15,6 @@ Tải về: [PowerPoint](hitechcloud-sender-sdk-vi.pptx) · [PDF](hitechcloud-se
 | SMTP báo đã nhận rồi im lặng | Sự kiện và webhook báo đã tới, bị trả lại hay bị khiếu nại |
 | Địa chỉ hỏng vẫn bị gửi đi gửi lại | Danh sách chặn giữ lại các địa chỉ không được gửi |
 | Nhóm di động và nhóm máy chủ hiểu API mỗi bên một kiểu | Client Kotlin, Swift, Dart theo cùng quy tắc với client phía máy chủ |
-| Xử lý lỗi bằng cách so mã trạng thái từng chỗ | Lỗi có kiểu riêng: xác thực, không tìm thấy, vượt giới hạn và các loại khác |
 
 ## Không chỉ là lệnh gửi
 
